@@ -5,7 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q FANMOB-Android.zip
+        with:
+          fetch-depth: 0
+      - name: Usar o zip mais novo
+        run: |
+          best=""; bt=0
+          for z in FANMOB*.zip; do
+            t=$(git log -1 --format=%ct -- "$z")
+            if [ "$t" -gt "$bt" ]; then bt=$t; best="$z"; fi
+          done
+          echo "Usando: $best"
+          unzip -oq "$best"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
